@@ -65,7 +65,7 @@ bool IsMPG123Present()
 	{
 		done = true;
 #if ANDROID
-        cached_result = MPG123Module.Load({MPG123LIB});
+		cached_result = MPG123Module.Load({MPG123LIB});
 #else
 		auto abspath = FModule_GetProgDir() + "/" MPG123LIB;
 		cached_result = MPG123Module.Load({abspath.c_str(), MPG123LIB});

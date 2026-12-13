@@ -161,19 +161,23 @@ use_fast_math(zmusiclite)
 
 # Although zmusic-obj puts the public include directory in our private include
 # list, we need to add it to the interface include directories for consumers.
-target_include_directories(zmusic INTERFACE $<INSTALL_INTERFACE:include> $<BUILD_INTERFACE:${ZMusic_SOURCE_DIR}/include>)
+target_include_directories(zmusic INTERFACE $<INSTALL_INTERFACE:include> $<BUILD_INTERFACE:${ZMusic_SOURCE_DIR}/include> $<BUILD_INTERFACE:${ZMusic_SOURCE_DIR}/source/loader>)
 target_include_directories(zmusiclite INTERFACE $<INSTALL_INTERFACE:include> $<BUILD_INTERFACE:${ZMusic_SOURCE_DIR}/include>)
 
 if (NOT ANDROID)
-    target_link_libraries_hidden(zmusic zmusic-obj adl oplsynth opn timidity timidityplus wildmidi fluidsynth)
-    target_link_libraries_hidden(zmusiclite zmusic-obj fluidsynth)
+    target_link_libraries_hidden(zmusic zmusic-obj adl oplsynth opn timidity timidityplus wildmidi libfluidsynth)
+    target_link_libraries_hidden(zmusiclite zmusic-obj libfluidsynth)
 else ()
-    set(FLUIDSYNTH_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/../../../../../fluidsynth/src/main/jni/fluidsynth-android/include")
+    # Android: the app's FluidSynth (third_party/fluidsynth), its headers as the engines use them: the configured
+    # fluidsynth.h and version.h (src/main/include) and the rest of the source's include folder
+    set(FLUIDSYNTH_MODULE_DIR "${CMAKE_SOURCE_DIR}/../../../../../fluidsynth")
+    set(FLUIDSYNTH_INCLUDE_DIR "${FLUIDSYNTH_MODULE_DIR}/src/main/include"
+        "${FLUIDSYNTH_MODULE_DIR}/src/main/jni/fluidsynth-android/include")
 
     if (DEFINED CMAKE_BUILD_TYPE AND CMAKE_BUILD_TYPE STREQUAL "Debug")
-        set(FLUIDSYNTH_LIBRARY "${CMAKE_SOURCE_DIR}/../../../../../fluidsynth/build/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib/${ANDROID_ABI}/libfluidsynth.so")
+        set(FLUIDSYNTH_LIBRARY "${FLUIDSYNTH_MODULE_DIR}/build/intermediates/merged_native_libs/debug/mergeDebugNativeLibs/out/lib/${ANDROID_ABI}/libfluidsynth.so")
     else ()
-        set(FLUIDSYNTH_LIBRARY "${CMAKE_SOURCE_DIR}/../../../../../fluidsynth/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/${ANDROID_ABI}/libfluidsynth.so")
+        set(FLUIDSYNTH_LIBRARY "${FLUIDSYNTH_MODULE_DIR}/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/${ANDROID_ABI}/libfluidsynth.so")
     endif ()
 
     target_include_directories(zmusic PRIVATE ${FLUIDSYNTH_INCLUDE_DIR})
