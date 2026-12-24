@@ -118,7 +118,7 @@ if(MSVC)
 	# CMake 3.20 fixes the need to do this
 	string(REPLACE " /GR" " " CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} )
 else()
-	add_compile_options("-ffp-contract=off")
+	add_compile_options("-ffast-math -ffp-contract=fast -fno-finite-math-only")
 
 	if(APPLE)
 		set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0")
