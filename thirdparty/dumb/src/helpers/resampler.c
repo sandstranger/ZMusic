@@ -12,6 +12,11 @@
 #include <arm_neon.h>
 #define RESAMPLER_NEON
 #endif
+#elif defined(__ANDROID__) && defined(__aarch64__)
+/* Android's arm64: the same NEON paths (the test above knows Apple's macros only, so they stayed scalar here) */
+#include <arm_neon.h>
+#define RESAMPLER_NEON
+#define RESAMPLER_ARM64
 #endif
 
 #ifdef _MSC_VER
@@ -45,7 +50,7 @@ typedef union bigint
 } bigint;
 
 // What works well on 32-bit can make for extra work on 64-bit
-#if defined(_M_X64) || defined(__amd64__) || TARGET_CPU_ARM64
+#if defined(_M_X64) || defined(__amd64__) || TARGET_CPU_ARM64 || defined(RESAMPLER_ARM64)
 #define CLEAR_HI(p)		(p.quad &= 0xffffffffu)
 #define ADD_HI(a,p)		(a += p.quad >> 32)
 #define PHASE_REDUCE(p)	(int)(p.quad >> (32 - RESAMPLER_SHIFT))
